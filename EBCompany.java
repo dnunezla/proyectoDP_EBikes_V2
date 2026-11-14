@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Iterator;
 /**
  * Models the operation of an Electric Bike (EB) Company. 
  * It manages a fleet of {@link ElectricBike}s and a network of {@link BikeStation}s.
@@ -66,16 +67,14 @@ public class EBCompany
     {
         BikeStation foundStation= null;
         BikeStation station= null;
-        int i=0;
-        while (i<stations.size() && foundStation==null) {
-            station = stations.get(i);
-            if (station.getId().equals(id)) {
+        Iterator<BikeStation> it=stations.iterator();
+        while (it.hasNext() && foundStation==null){
+            station=it.next();
+            if (station.getId().equals(id)){
                 foundStation= station;
             }
-            i++;
         } 
         return foundStation;
-
     }
 
     /**
@@ -87,13 +86,12 @@ public class EBCompany
     {
         BikeStation foundStation= null;
         BikeStation station=null;
-        int i= 0;
-        while (i<stations.size() && foundStation==null) {
-            station= stations.get(i);
+        Iterator<BikeStation> it=stations.iterator();
+        while (it.hasNext() && foundStation==null) {
+            station= it.next() ;
             if (station.getLocation().equals(location)) {
                 foundStation= station;
             }
-            i++;
         }
         return foundStation;
     }

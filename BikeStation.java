@@ -3,6 +3,7 @@ import java.util.Collections;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
+
 /**
  * Models an Electric Vehicle Charging Station.
  * A charging station contains multiple {@link Dock} units.
@@ -79,6 +80,7 @@ import java.util.stream.Collectors;
     {
        if(dock!=null && !docks.contains(dock)){
            docks.add(dock);
+           docks.sort(new ComparatorDocks());
        }
     }
     

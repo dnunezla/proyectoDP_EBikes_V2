@@ -8,7 +8,7 @@ import java.util.*;
     public class ComparatorBikeStationNumberRecharged implements Comparator<BikeStation>
 {
     public int compare(BikeStation s1, BikeStation s2) {
-        int result= s1.getNumberEBRecharged()-s2.getNumberEBRecharged();
+        int result= s2.getNumberEBRecharged()-s1.getNumberEBRecharged();
          if (result==0) {
             result=s1.getId().compareTo(s2.getId());
         }

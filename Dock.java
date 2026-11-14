@@ -49,7 +49,7 @@ public class Dock
     public String toString()
     {
         String result="(Dock: " + idDock + ", " + chargingSpeed + "wh, " + 
-        chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected();
+        chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected()+"€ )";
         return result;
     }    
 
@@ -138,10 +138,23 @@ public class Dock
             this.bikesRecharged.add(bike);
         }
     }
-
     public void updateAmountCollected(float amount) {
         this.amountCollected= this.amountCollected+ amount;
     }
-
+    public boolean equals(Object obj)
+    {
+        boolean equal=false;
+        if (this==obj) {
+            equal=true;
+        } else {
+            if (obj!=null && getClass()==obj.getClass()) {
+                Dock other=(Dock) obj;
+                if (idDock.equals(other.idDock)) {
+                    equal=true;
+                }
+            }
+        }
+        return equal;
+    }
     
 }
