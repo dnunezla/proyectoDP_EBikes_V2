@@ -163,5 +163,12 @@ public class Dock
         }
         return equal;
     }
-    
+   /**
+     * Returns a hash code consistent with equals
+     * @return The hash code of the id of the dock
+     */
+   @Override
+    public int hashCode(){
+    return idDock.hashCode();
+   }
 }

@@ -59,7 +59,7 @@ public class EBCompany
     public String getName(){
         return name;
     }
-    /**
+     /**
      * Returns the stations in the company
      * @return An unmodifiable view of the list of stations
      */

@@ -2,7 +2,7 @@ import java.util.List;
 import java.util.Collections;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
-
+import java.util.Objects;
 
 /**
  * Models an Electric Vehicle Charging Station.
@@ -151,6 +151,14 @@ import java.util.stream.Collectors;
             }
         }
         return equal;
+    }
+        /**
+     * Returns a hash code consistent with equals
+     * @return The hash code of the id and the location
+     */
+    @Override
+    public int hashCode(){
+        return Objects.hash(idStation, location);
     }
     /**    
     *@return The total number of electric bikes recharged across 

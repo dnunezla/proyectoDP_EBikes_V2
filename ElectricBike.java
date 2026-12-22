@@ -349,4 +349,12 @@ import java.util.Iterator;
         }
         return result;
     }
+    /**
+     * Returns a hash code consistent with equals
+     * @return The hash code of the id of the bike
+     */
+    @Override
+    public int hashCode(){
+        return id_eB.hashCode();
+    }
 }
