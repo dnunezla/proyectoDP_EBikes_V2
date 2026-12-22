@@ -19,7 +19,7 @@ public class ComparatorDocks implements Comparator<Dock>
     public int compare(Dock d1, Dock d2){  
         int result= d2.getChargingSpeed()-d1.getChargingSpeed();
         if (result==0) {
-            result = Float.compare(d1.getChargingFee(), d2.getChargingFee());
+            result = Double.compare(d1.getChargingFee(), d2.getChargingFee());
             if (result == 0) {
                 result = d1.getIdDock().compareTo(d2.getIdDock());
             }

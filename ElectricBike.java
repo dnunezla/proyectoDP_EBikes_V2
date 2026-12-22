@@ -1,6 +1,6 @@
 import java.util.List;
 import java.util.ArrayList;
-
+import java.util.Iterator;
 /**
  * Model the common elements of an Electric bike (EB) that operates 
  * within the simulation, moving towards a target and potentially recharging.
@@ -22,7 +22,7 @@ import java.util.ArrayList;
     private int batteryLevel;
     private int wsCharged;
     private int chargesCount;
-    private float chargesCost;
+    private double chargesCost;
     private List<Dock> docksUsed;
     
     /**
@@ -66,7 +66,6 @@ import java.util.ArrayList;
         this.chargesCost= 0;
         this.docksUsed=new ArrayList<Dock>();
     }
-    
     /**
      * @return The id of the electric bike.
      */
@@ -116,10 +115,16 @@ import java.util.ArrayList;
         return chargesCount;
     }
     /**
-     * @return The  cost of charges.
+     * @return The cost of charges.
      */
-    public float getChargesCost(){
+    public double getChargesCost(){
         return chargesCost;
+    }
+    /**
+     * @return The pointer to the list's beginning .
+     */
+    public List<Dock> getDocksUsed(){
+        return docksUsed;
     }
     /**
      * @return The simulation step in which the bike arrived at its target location.
@@ -133,13 +138,18 @@ import java.util.ArrayList;
         return step;
     }
     public String locationToString(){
-        return location+", "+"0-0"/*Hay que cambiarlo*/+", "+ targetLocation;
+        String result=location.toString();
+        if (rechargingLocation!=null) {
+            result = result + ", " + rechargingLocation.toString();
+        }
+        result=result+ ", " +targetLocation.toString();
+        return result;
     }
     @Override
     public String toString(){
-        return"("+getClass().getName()+ ": "+getId_eB()+ ", " +getBatteryCapacity()+ ", " 
-        +getBatteryLevel() +", " +getChargesCount() +", " +getChargesCost() +"€, " +getIdleCount()+
-        ", " +getLocation()+", "+locationToString()+")";
+        return getClass().getName()+ ": "+getId_eB()+ ", " +getBatteryCapacity()+ "wh, " 
+        +getBatteryLevel() +"wh, " +getChargesCount() +", " +getChargesCost() +"€, " +getIdleCount()+
+        ", "+locationToString();
     }
      /**
      * Set the current location.
@@ -153,7 +163,6 @@ import java.util.ArrayList;
         }
         this.location= location;
     }
-
     /**
      * Get the final target location.
      * @return Where this bike is ultimately headed.
@@ -162,7 +171,6 @@ import java.util.ArrayList;
     {
         return targetLocation;
     }
-
     /**
      * Get the temporary recharging location.
      * @return The {@link Location} of the next {@link BikeStation} to visit, or null if no recharge is planned.
@@ -171,8 +179,6 @@ import java.util.ArrayList;
     {
         return rechargingLocation;
     }
-
-
     /**
      * Set the required final target location.
      * @param location Where to go. Must not be null.
@@ -185,7 +191,6 @@ import java.util.ArrayList;
         }
         targetLocation= location;
     }
-
     /**
      * Calculates the optimal route for the bike. 
      * If there isn't enough battery to reach the target, it attempts to find an intermediate 
@@ -198,7 +203,6 @@ import java.util.ArrayList;
             calculateRechargingPosition();
         }
     }
-
     /**
      * Gets a string representation of the planned route, including the recharging stop if one exists.
      * @return A string showing the route: {@code currentLocation -> [rechargingLocation ->] targetLocation}.
@@ -207,7 +211,6 @@ import java.util.ArrayList;
     {
        return location+ " -> " +targetLocation;
     }
-
     /**
      * Checks if the current battery level is sufficient to cover a given distance.
      * @param target Destination location to check.
@@ -224,7 +227,6 @@ import java.util.ArrayList;
         }
         return hasEnough;
     }
-
     /**
      * Determines the optimal intermediate {@link BikeStation} to visit for recharging
      * if the bike cannot reach the final target directly.
@@ -232,45 +234,19 @@ import java.util.ArrayList;
      */
     public void calculateRechargingPosition()
     {
-        Location result=null;
-        int maxDist=batteryLevel / EBCompany.MOVINGCOST;
-        int minTotalDistance=maxDist;
-
-        int startX= 0;
-        if (location.getX()- maxDist>0) {
-            startX =location.getX()- maxDist;
+        Iterator<BikeStation> it= company.getStations().iterator();
+        BikeStation best= null;
+        int bestTotal= Integer.MAX_VALUE;
+        while(it.hasNext()){
+           BikeStation station= it.next();
+           Location stationLocation= station.getLocation();
+           int total= location.distance(stationLocation)+stationLocation.distance(targetLocation);
+           if(enoughBattery(stationLocation) && total<bestTotal) {
+               best= station;
+               bestTotal= total;
+           }
         }
-        int startY= 0;
-        if (location.getY() - maxDist>0) {
-            startY= location.getY()-maxDist;
-        }
-        int endX=EBikeDemo.MAXX - 1;
-        if (location.getX()+maxDist < EBikeDemo.MAXX-1) {
-            endX= location.getX() + maxDist;
-        }
-        int endY=EBikeDemo.MAXY- 1;
-        if (location.getY()+maxDist < EBikeDemo.MAXY-1) {
-            endY= location.getY() + maxDist;
-        }
-        
-        Location loc = null;
-
-        for (int x = startX; x<=endX; x++) {
-            for (int y = startY; y<=endY; y++) {
-                loc = new Location(x, y);
-                if (company.getBikeStation(loc)!= null && !loc.equals(location) && enoughBattery(loc)) {
-                    int totalDist=location.distance(loc)+ loc.distance(targetLocation);
-                    if (result == null || totalDist< minTotalDistance) {
-                        result= loc;
-                        minTotalDistance= totalDist;
-                    }
-                }
-            }
-        }
-    
-      rechargingLocation= result;
     }
-
     /**
      * Get the Manhattan-like distance to the final target location from the current location.
      * @return The distance to the target location.
@@ -279,11 +255,10 @@ import java.util.ArrayList;
     {
         return location.distance(targetLocation);
     }
-
     /**
      * Simulates the recharging process when the bike arrives at a {@code rechargingLocation}.
      * The battery is charged to full capacity, the cost is calculated, and the route is recalculated.
-     * //TODO complete the JavaDoc comments
+     * Updates the battery level and total cost and recalculates the route
      */
     public void recharge()
     {
@@ -292,7 +267,7 @@ import java.util.ArrayList;
             Dock freeDock=station.getFreeDock();
             if (freeDock!=null) {
                 int neededWh= batteryCapacity-batteryLevel;
-                float cost= freeDock.recharge(this);
+                double cost= freeDock.recharge(this);
                 
                 batteryLevel=batteryCapacity;
                 wsCharged= wsCharged+neededWh;
@@ -303,31 +278,26 @@ import java.util.ArrayList;
                 calculateRoute();
             }
         }
-        
     } 
-
     /**
      * Increments the count of recharges performed by this bike.
-     * //TODO complete the JavaDoc comments
      */
     public void incrementCharges()
     {
         chargesCount++;
     }
-
     /**
      * Adds a cost amount to the total charges cost.
-     * //TODO complete the JavaDoc comments
+     * @param cost The cost of the recharge to add
      */
-    public void incrementChargesCost(float cost)
+    public void incrementChargesCost(double cost)
     {
-        chargesCost=chargesCost+cost;
+        chargesCost=chargesCost+cost; 
     }   
-
     /**
      * Carries out a single step of the bike's actions.
      * Moves one step towards the target (recharging or final) or stays idle.
-     * //TODO complete the JavaDoc comments
+     * Recharges if it arrives at a station or stays idle if it cannot move
      */
     public void act()
     {
@@ -350,7 +320,6 @@ import java.util.ArrayList;
             }
         }
     }
-
     /**
      * Reduces the battery level by the cost of one movement step (defined in {@link EBCompany#MOVINGCOST}).
      * Ensures the battery level does not go below zero.
@@ -363,6 +332,11 @@ import java.util.ArrayList;
             batteryLevel=0;
         }
     }
+    /**
+     * Checks if two electric bikes are equal by comparing their id
+     * @param obj The object to compare with
+     * @return true if both bikes have the same id or false 
+     */
     @Override
     public boolean equals(Object obj)
     {
@@ -375,7 +349,4 @@ import java.util.ArrayList;
         }
         return result;
     }
-    
-
-   
 }

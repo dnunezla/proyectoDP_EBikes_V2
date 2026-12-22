@@ -17,8 +17,8 @@ public class EBCompany
     private List<ElectricBike> subscribedBikes;
     private List<BikeStation> stations;
     /**
-     * Constructor for objects of class EVCompany.
-     * @param name The name of the company.
+     * Constructor for objects of class EVCompany
+     * @param name The name of the company
      */
     public EBCompany(String name)
     {
@@ -27,10 +27,10 @@ public class EBCompany
         stations= new ArrayList<BikeStation> ();
         subscribedBikes= new ArrayList<ElectricBike> ();
     }
-
     /**
-     * Adds an {@link ElectricBike} to the company's fleet.
-     * @param bike The electric bike to add.
+     * Adds an {@link ElectricBike} to the company's fleet
+     * @param bike The electric bike to add
+     * @throws IllegalArgumentException if the electric bike is null
      */
     public void addElectricBike(ElectricBike eB){
         if(eB==null){
@@ -38,12 +38,12 @@ public class EBCompany
         }else if (!subscribedBikes.contains(eB)){
             subscribedBikes.add(eB);
         }
-
     }
 
     /**
-     * Adds a {@link BikeStation} to the company's network.
-     * @param station The bike station to add.
+     * Adds a {@link BikeStation} to the company's network
+     * @param station The bike station to add
+     * @throws IllegalArgumentException if the station is null
      */
     public void addBikeStation(BikeStation station){
         if(station==null){
@@ -51,13 +51,21 @@ public class EBCompany
         }else if (!stations.contains(station)){
             stations.add(station);
         }
-
     }
-
+     /**
+     * Gets the name of the company
+     * @return The name of the company
+     */
     public String getName(){
         return name;
     }
-
+    /**
+     * Returns the stations in the company
+     * @return An unmodifiable view of the list of stations
+     */
+     public List<BikeStation> getStations() {
+        return stations;
+    }
     /**
      * Retrieves a {@link BikeStation} by its unique ID.
      * @param id The ID of the station to find.
@@ -76,7 +84,6 @@ public class EBCompany
         } 
         return foundStation;
     }
-
     /**
      * Retrieves a {@link BikeStation} by its {@link Location}.
      * @param location The {@link Location} of the station to find.
@@ -95,14 +102,12 @@ public class EBCompany
         }
         return foundStation;
     }
-
     /**
      * @return The total number of managed {@link BikeStation}s.
      */
     public int getNumberOfStations(){
         return stations.size();
     }
-
     /**
      * Clears all managed bikes and stations, resetting the company to an empty state.
      */
@@ -110,5 +115,4 @@ public class EBCompany
         subscribedBikes.clear();
         stations.clear();
     }
-
 }

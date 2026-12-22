@@ -18,28 +18,5 @@ public class ComparatorEBIdBike implements Comparator<ElectricBike>
      */
     public int compare(ElectricBike eb1, ElectricBike eb2){ 
         return eb1.getId_eB().compareTo(eb2.getId_eB());
-        /*  int result= 0;
-        if (eb1== eb2) {
-            result= 0;
-        } else if (eb1== null) {
-            result= 1;
-        } else if (eb2== null) {
-            result= -1;
-        } else {
-            String id1=eb1.getId_eB();
-            String id2= eb2.getId_eB();
-            
-            if (id1==null && id2== null) {
-                result= 0;
-            } else if (id1== null) {
-                result= 1;
-            } else if (id2 ==null) {
-                result=-1;
-            } else {
-                result= id1.compareTo(id2);
-            }
-        }
-        return result;*/
-
     }
  }

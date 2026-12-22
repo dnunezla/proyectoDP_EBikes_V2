@@ -12,16 +12,20 @@ public class Dock
     // instance variables - replace the example below with your own
     private String idDock;
     private int chargingSpeed;
-    private float chargingFee;
+    private double chargingFee;
     private List<ElectricBike> bikesRecharged;
-    private float amountCollected;
+    private double amountCollected;
     private boolean free;
      
-     /**
-     * Constructor for objects of class Dock.
-     * //TODO complete the JavaDoc comments
-    */
-    public Dock(String id, int speed, float fee)
+   /**
+     * Constructor for objects of class Dock
+     * Creates a new dock with its id, charging speed, and fee
+     * @param id The dock identifier (must have 7 characters)
+     * @param speed The charging speed in wh
+     * @param fee The price per wh charged
+     * @throws IllegalArgumentException If the id is null, has not 7 characters, or if speed or fee are negative
+     */
+    public Dock(String id, int speed, double fee)
     {
         if(id==null || id.length()!= 7){
             throw new IllegalArgumentException("THe idDock has not 7 characters or it points at null");
@@ -39,109 +43,112 @@ public class Dock
         this.amountCollected = 0;
         this.free=true;
     }
-
-    
-    /**
+   /**
      * Returns a string representation of the dock, including its ID, speed, fee, and the number of EVs recharged.
-     * @return A string representation of the dock.
+     * @return A string representation of the dock
      */
     @Override
     public String toString()
     {
         String result="(Dock: " + idDock + ", " + chargingSpeed + "wh, " + 
-        chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected()+"€ )";
+        chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected()+"€)";
         return result;
     }    
-
-    /**
-     * @return The total number of {@link ElectricBike}s that have been recharged by this dock.
+   /**
+     * @return The total number of {@link ElectricBike}s that have been recharged by this dock
      */
     public int getNumberEBRecharged(){
        int result=0;
-       if (bikesRecharged!= null) {
+       if (bikesRecharged!= null){
             result=bikesRecharged.size();
        }
        return result;
     }
-    
-    /**
-     * Simulates the charging process for an {@link ElectricBike}.
-     * Increases the amount collected and registers the bike as recharged.
+   /**
+     * Simulates the charging process for an {@link ElectricBike}
+     * Increases the amount collected and registers the bike as recharged
      * @return The cost of the recharge.
-     * @param bike The electric bike to recharge.
+     * @param bike The electric bike to recharge
      */
-    public float recharge(ElectricBike bike){
-        float cost = 0;
-        if (bike==null) {
+    public double recharge(ElectricBike bike){
+        double cost = 0;
+        if (bike==null){
             throw new IllegalArgumentException("ElectricBike cannot be null");
         }
-        if (!bikesRecharged.contains(bike)) {
-              addBikeRecharged(bike);
-        }
         int whToCharge= bike.getBatteryCapacity()- bike.getBatteryLevel();
-        if(whToCharge>0) {
-        cost= whToCharge*chargingFee;
-        updateAmountCollected(cost);
+        if(whToCharge>0){
+            cost= whToCharge*chargingFee;
+            updateAmountCollected(cost);
+            addBikeRecharged(bike);
         }
         return cost;
     }
-    /**
-     * @return The identifier of the dock.
+   /**
+     * @return The identifier of the dock
      */
     public String getIdDock() {
         return this.idDock;
     }
-    /**
-     * @return The charging speed of the dock.
+   /**
+     * @return The charging speed of the dock
      */
     public int getChargingSpeed() {
         return this.chargingSpeed;
     }
-    /**
-     * @return The fee for recharging.
+   /**
+     * @return The fee for recharging
      */
-    public float getChargingFee() {
+    public double getChargingFee() {
         return this.chargingFee;
     }
-    /**
-     * @return The list of recharged bikes.
+   /**
+     * @return The list of recharged bikes
      */
     public List<ElectricBike> getBikesRecharged() {
         return this.bikesRecharged;
     }
-    /**
-     * @return The total amount collected.
+   /**
+     * @return The total amount collected
      */
-    public float getAmountCollected() {
+    public double getAmountCollected() {
         return amountCollected;
     }
-    /**
-     * Checks if the dock is free.
-     * @return true if free, if not false .
+   /**
+     * Checks if the dock is free
+     * @return true if free, if not false
      */
     public boolean isFree() {
         return this.free;
     }
-    /**
-     * Sets the availability status of the dock.
-     * @param free The new free status.
+   /**
+     * Sets the availability status of the dock
+     * @param free The new free status
      */
     public void setFree(boolean free) {
         this.free = free;
     }
-    /**
+   /**
      * Adds an electric bike to the list of recharged bikes if it is not null.
-     * @param bike The electric bike to add.
+     * @param bike The electric bike to add
      */
     public void addBikeRecharged(ElectricBike bike) {
         if (bike!=null && !bikesRecharged.contains(bike)) {
             this.bikesRecharged.add(bike);
         }
     }
-    public void updateAmountCollected(float amount) {
-        this.amountCollected= this.amountCollected+ amount;
+   /**
+     * Adds the money from a recharge to the total amount collected by the dock
+     * @param amount The amount of money to add
+     */
+   public void updateAmountCollected(double amount) {
+           this.amountCollected= this.amountCollected+ amount;
     }
-    public boolean equals(Object obj)
+   /**
+     * Checks if two docks are equal by comparing their id
+     * @param obj The object to compare with
+     * @return true if both docks have the same id, false if not
+     */
+   public boolean equals(Object obj)
     {
         boolean equal=false;
         if (this==obj) {

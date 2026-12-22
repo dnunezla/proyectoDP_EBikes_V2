@@ -18,8 +18,8 @@ import java.util.stream.Collectors;
     private List<Dock> docks;
 
     /**
-     * Constructor for objects of class BikeStation.
-     * //TODO complete the JavaDoc comments
+     * Constructor for objects of class BikeStation
+     * Creates a default station with id CC00 at location 0-0
      */
     public BikeStation()
     {
@@ -27,10 +27,13 @@ import java.util.stream.Collectors;
          location= new Location(0,0);
          docks= new ArrayList<Dock>();
     }
-
     /**
-     * Constructor for objects of class BikeStation.
-     * //TODO complete the JavaDoc comments
+     * Constructor for objects of class BikeStation
+     * Creates a station with a specific id and location
+     * @param id The station identifier (must have 4 characters)
+     * @param location The position of the station in the city
+     * @throws IllegalArgumentException If the id is null or does not have 4 characters
+     * @throws NullPointerException If the location is null
      */
     public BikeStation(String id, Location location)
     {    if (id==null || id.length()!= 4) {
@@ -43,7 +46,6 @@ import java.util.stream.Collectors;
          this.location= location;
          docks= new ArrayList<Dock>();
     }
-    
     /**
      * Retrieves the first free {@link Dock} found at the station.
      * @return A free {@link Dock}, or possibly throws an exception if none are found (depending on stream implementation details).
@@ -63,7 +65,6 @@ import java.util.stream.Collectors;
         }
         return freeDock;       
     }
-
     /**
      * @return The unique identifier of the charging station.
      */
@@ -71,7 +72,6 @@ import java.util.stream.Collectors;
     { 
         return idStation;
     }
-    
     /**
      * Adds a new {@link Dock} to the station.
      * @param dock The new Dock unit.
@@ -83,7 +83,6 @@ import java.util.stream.Collectors;
            docks.sort(new ComparatorDocks());
        }
     }
-    
     /**
      * Set the current location of the charging station.
      * @param location Where it is. Must not be null.
@@ -96,17 +95,26 @@ import java.util.stream.Collectors;
         }
         this.location=location;
     }
-    
+    /**
+     * Gets the current location of the station
+     * @return The location of the station
+     */
     public Location getLocation() {
         Location result = location;
         return result;
     }
-
+    /**
+     * Gets the list of docks in this station
+     * @return The list of docks
+     */
     public List<Dock> getDocks() {
         List<Dock> result = docks;
         return result;
     }
-
+    /**
+     * Returns a string with the station info and its docks and the bikes recharged
+     * @return A string with the station details
+     */
     @Override
     public String toString() {
         String result = "(BikeStation: " + idStation + ", " + getNumberEBRecharged() + ", " + location + ")";
@@ -117,11 +125,16 @@ import java.util.stream.Collectors;
             result= result +"\n"+ dock.toString();
             for (int j= 0; j < dock.getBikesRecharged().size(); j++) {
                 eb= dock.getBikesRecharged().get(j);
-                result= result +"\n"+ eb.toString();
+                result= result +"\n("+ eb.toString()+")";
             }
         }
         return result;
     }
+    /**
+     * Checks if two stations are equal by comparing their id and location
+     * @param obj The object to compare with
+     * @return true if both stations have the same id and location or false 
+     */
     @Override
     public boolean equals(Object obj)
     {

@@ -31,7 +31,6 @@ public class Location
         this.x = x;
         this.y = y;
     }
-    
     /**
      * Generates the next location to visit in a direct line (Manhattan-style diagonal/straight move) 
      * from this location to the destination.
@@ -60,7 +59,6 @@ public class Location
         return new Location(x1, y1);
       }
     }
-
     /**
      * Determines the number of movements required to get from here to the destination, 
      * using the Chebyshev distance (maximum of the absolute differences of the coordinates).
@@ -83,7 +81,6 @@ public class Location
         if (differenceY<0){
             differenceY= -differenceY;
         }
-        
         if(differenceX< differenceY){
             result=differenceY;
         }else {
@@ -91,7 +88,6 @@ public class Location
         }
         return result;
     }
-    
     /**
      * Implement content equality for locations.
      * @param other The object to compare with.
@@ -109,10 +105,8 @@ public class Location
                 Location loc = (Location) other;
                 result = (this.x==loc.getX()) && (this.y==loc.getY());
             }
-        
         return result;
     }
-    
     /**
      * @return A string representation of the location in the format "x-y".
      */
@@ -121,7 +115,6 @@ public class Location
     {
         return x + "-" + y;
     }
-
     /**
      * Generates a hash code for the location.
      * It uses the top 16 bits for the y value and the bottom 16 bits for the x value
@@ -140,7 +133,6 @@ public class Location
     {
         return x;
     }
-
     /**
      * @return The y coordinate.
      */

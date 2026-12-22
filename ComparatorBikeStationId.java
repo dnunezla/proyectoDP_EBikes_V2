@@ -17,28 +17,5 @@ public class ComparatorBikeStationId implements Comparator<BikeStation>
      */
     public int compare(BikeStation st1, BikeStation st2){  
         return st1.getId().compareTo(st2.getId());
-       /* int result=0;
-        if (st1== st2) {
-            result= 0;
-        } else if (st1==null) {
-            result= 1;
-        } else if (st2==null) {
-            result= -1;
-        } else {
-            String id1=st1.getId();
-            String id2=st2.getId();
-            
-            if (id1==id2) {
-                result= 0;
-            } else if (id1==null) {
-                result=1;
-            } else if (id2==null) {
-                result= -1;
-            } else {
-                result=id1.compareTo(id2);
-            }
-        }
-        return result;
-    } */
    }
 }
