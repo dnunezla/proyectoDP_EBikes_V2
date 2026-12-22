@@ -1,9 +1,7 @@
-import java.util.List;
-import java.util.Collections;
-import java.util.ArrayList;
-import java.util.stream.Collectors;
+import java.util.Iterator;
 import java.util.Objects;
-
+import java.util.Set;
+import java.util.TreeSet;
 /**
  * Models an Electric Vehicle Charging Station.
  * A charging station contains multiple {@link Dock} units.
@@ -15,7 +13,7 @@ import java.util.Objects;
     // instance variables - replace the example below with your own
     private String idStation;
     private Location location;
-    private List<Dock> docks;
+    private Set<Dock> docks;
 
     /**
      * Constructor for objects of class BikeStation
@@ -25,7 +23,7 @@ import java.util.Objects;
     {
          idStation= "CC00";
          location= new Location(0,0);
-         docks= new ArrayList<Dock>();
+         docks= new TreeSet<Dock>(new ComparatorDocks());
     }
     /**
      * Constructor for objects of class BikeStation
@@ -44,26 +42,55 @@ import java.util.Objects;
         }
          this.idStation= id;
          this.location= location;
-         docks= new ArrayList<Dock>();
+        docks= new TreeSet<Dock>(new ComparatorDocks());
+    }
+    /**
+     * Retrieves the first free {@link Dock} compatible with the given bike
+     * according to the station's dock ordering.
+     * @param bike The bike to check compatibility for
+     * @return A free compatible {@link Dock}, or null if none is available
+     */
+    public Dock getFreeDock(ElectricBike bike){   
+        Dock freeDock = null;
+        if (bike != null) {
+            Iterator<Dock> it = docks.iterator();
+            while (it.hasNext() && freeDock == null) {
+                Dock currentDock = it.next();
+                if (currentDock.isFree() && currentDock.isCompatible(bike)) {
+                    freeDock = currentDock;
+                }
+            }
+        }
+        return freeDock;
     }
     /**
      * Retrieves the first free {@link Dock} found at the station.
-     * @return A free {@link Dock}, or possibly throws an exception if none are found (depending on stream implementation details).
-     * **Note: The implementation assumes at least one free dock exists if called.**
+     * @return A free {@link Dock}, or null if none is free
      */
-    public Dock getFreeDock()
-    {   
-        Dock freeDock=null;
-        Dock currentDock=null;
-        int i=0;
-        while (i<docks.size() && freeDock== null) {
-            currentDock= docks.get(i);
+    public Dock getFreeDock(){
+        Dock freeDock = null;
+        Iterator<Dock> it = docks.iterator();
+        while (it.hasNext() && freeDock == null) {
+            Dock currentDock = it.next();
             if (currentDock.isFree()) {
-                freeDock= currentDock;
+                freeDock = currentDock;
             }
-            i++;
         }
-        return freeDock;       
+        return freeDock;
+    }
+    /**
+     * Recharges the given bike at the first compatible free dock in this station.
+     * @param bike The bike to recharge
+     * @return The dock used for recharging, or null if no compatible free dock exists
+     */
+    public Dock rechargeBike(ElectricBike bike){
+        Dock selectedDock= getFreeDock(bike);
+        if (selectedDock!=null) {
+            selectedDock.setFree(false);
+            selectedDock.recharge(bike);
+            selectedDock.setFree(true);
+        }
+        return selectedDock;
     }
     /**
      * @return The unique identifier of the charging station.
@@ -78,9 +105,8 @@ import java.util.Objects;
      */
     public void addDock(Dock dock)
     {
-       if(dock!=null && !docks.contains(dock)){
+       if(dock!=null){
            docks.add(dock);
-           docks.sort(new ComparatorDocks());
        }
     }
     /**
@@ -99,16 +125,16 @@ import java.util.Objects;
      * Gets the current location of the station
      * @return The location of the station
      */
-    public Location getLocation() {
+    public Location getLocation(){
         Location result = location;
         return result;
     }
     /**
      * Gets the list of docks in this station
-     * @return The list of docks
+     * @return The set of docks
      */
-    public List<Dock> getDocks() {
-        List<Dock> result = docks;
+    public Set<Dock> getDocks() {
+        Set<Dock> result = docks;
         return result;
     }
     /**
@@ -118,15 +144,11 @@ import java.util.Objects;
     @Override
     public String toString() {
         String result = "(BikeStation: " + idStation + ", " + getNumberEBRecharged() + ", " + location + ")";
-        Dock dock= null;
-        ElectricBike eb= null;
-        for (int i= 0; i < docks.size(); i++){
-            dock= docks.get(i);
-            result= result +"\n"+ dock.toString();
-            for (int j= 0; j < dock.getBikesRecharged().size(); j++) {
-                eb= dock.getBikesRecharged().get(j);
-                result= result +"\n("+ eb.toString()+")";
-            }
+        for (Dock dock : docks) {
+             result = result + "\n" + dock.toString();
+             for (ElectricBike eb : dock.getBikesRecharged()) {
+                  result = result + "\n(" + eb.toString() + ")";
+             }
         }
         return result;
     }
@@ -157,7 +179,8 @@ import java.util.Objects;
      * @return The hash code of the id and the location
      */
     @Override
-    public int hashCode(){
+    public int hashCode()
+    {
         return Objects.hash(idStation, location);
     }
     /**    
@@ -165,12 +188,9 @@ import java.util.Objects;
     *all docks in this station.
     */
     public int getNumberEBRecharged(){
-        int total=0;
-        Dock dock=null;
-        int i=0;
-        for(i=0; i<docks.size();i++){
-            dock= docks.get(i);
-            total= total+dock.getNumberEBRecharged();
+        int total = 0;
+        for (Dock dock : docks) {
+             total = total + dock.getNumberEBRecharged();
         }
         return total;
     }

@@ -46,7 +46,7 @@ public class EBikeDemo
      * The bikes list is sorted by id using {@link ComparatorEBIdBike}.
      */
     private void createElectricBikes() {
-      /*  Location [] locations = {new Location(1,1), new Location(1,1), new Location(1,19), new Location(1,19), 
+        Location [] locations = {new Location(1,1), new Location(1,1), new Location(1,19), new Location(1,19), 
                                 new Location(19,1), new Location(19,1), new Location(10,19), new Location(19,10),
                                 new Location(10,10), new Location(10,10)};
 
@@ -63,7 +63,7 @@ public class EBikeDemo
             else eb = new CommonEB(company, locations[i], targetLocations[i], ("EBCC"+i), (i+1)*(20-i));
             company.addElectricBike(eb);
                     }
-        // TODO: Complete code here if needed  */
+        // TODO: Complete code here if needed
 
     }
 
@@ -88,33 +88,33 @@ public class EBikeDemo
      * and orders the Docks within each station.
      */
     private void createDocks() {  
-       // List<BikeStation> stations = company.getCityStations();
+        List<BikeStation> stations = company.getCityStations();
         int j=0;
         for (BikeStation station : stations){
             for (int i=0;i<DEMO.getNumDocksToCreate();i++){
                 // Creates Docks with varying speed and fee based on index 'i'.
                 Dock dock;
                 if (i % DEMO.getNumDocksToCreate() == (j % DEMO.getNumStationsToCreate()-1)) {
-                //    dock = new SolarDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
+                    dock = new SolarDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
                     // TODO: Complete code here if needed
                 }    
                 else if (i % DEMO.getNumDocksToCreate() == (j % DEMO.getNumStationsToCreate())) {
-               //     dock = new UltraFastDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
+                    dock = new UltraFastDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
                     // TODO: Complete code here if needed
                 } 
                 else if (i % DEMO.getNumDocksToCreate() == (j % DEMO.getNumStationsToCreate())+1) {
-               //     dock = new PriorityDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
+                    dock = new PriorityDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
                     // TODO: Complete code here if needed
                 }    
                 else {
-                //    dock = new StandardDock(station.getId() + "_00" + i, ((i+1)*20), ((i+1)*0.20f));
+                    dock = new StandardDock(station.getId() + "_00" + i, ((i+1)*20), ((i+1)*0.20f));
                     // TODO: Complete code here if needed
 
                 }  
-              //  station.addDock(dock);
+                station.addDock(dock);
             }
             j++;
-            //station.orderDocks();
+            station.orderDocks();
         }    
     }
 
@@ -127,6 +127,6 @@ public class EBikeDemo
      */
     public static void main() {
         EBikeDemo demo = new EBikeDemo();
-        //demo.run();
+        demo.run();
     }
 }

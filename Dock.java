@@ -7,7 +7,7 @@ import java.util.List;
  * @author DP classes 
  * @version 2026.10.13
  */
-public class Dock
+public abstract class Dock
 {
     // instance variables - replace the example below with your own
     private String idDock;
@@ -25,8 +25,7 @@ public class Dock
      * @param fee The price per wh charged
      * @throws IllegalArgumentException If the id is null, has not 7 characters, or if speed or fee are negative
      */
-    public Dock(String id, int speed, double fee)
-    {
+    public Dock(String id, int speed, double fee){
         if(id==null || id.length()!= 7){
             throw new IllegalArgumentException("THe idDock has not 7 characters or it points at null");
         }
@@ -42,14 +41,19 @@ public class Dock
         this.bikesRecharged = new ArrayList<ElectricBike>();
         this.amountCollected = 0;
         this.free=true;
-    }
+   }
+   /**
+     * Checks whether this dock is compatible with the given bike.
+     * @param bike The bike to check
+     * @return true if the bike can be recharged here
+     */
+    public abstract boolean isCompatible(ElectricBike bike);
    /**
      * Returns a string representation of the dock, including its ID, speed, fee, and the number of EVs recharged.
      * @return A string representation of the dock
      */
     @Override
-    public String toString()
-    {
+    public String toString(){
         String result="(Dock: " + idDock + ", " + chargingSpeed + "wh, " + 
         chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected()+"€)";
         return result;
