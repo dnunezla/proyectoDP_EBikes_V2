@@ -1,5 +1,5 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 /**
  * Model a dock unit within a {@link BikeStation}.
  * It tracks its charging capabilities, fee, and the electric bikes it has recharged.
@@ -13,7 +13,7 @@ public abstract class Dock
     private String idDock;
     private int chargingSpeed;
     private double chargingFee;
-    private List<ElectricBike> bikesRecharged;
+    private Set<ElectricBike> bikesRecharged;
     private double amountCollected;
     private boolean free;
      
@@ -38,7 +38,7 @@ public abstract class Dock
         this.idDock= id;
         this.chargingSpeed= speed;
         this.chargingFee= fee;
-        this.bikesRecharged = new ArrayList<ElectricBike>();
+        this.bikesRecharged = new HashSet<ElectricBike>();
         this.amountCollected = 0;
         this.free=true;
    }
@@ -74,19 +74,32 @@ public abstract class Dock
      * @return The cost of the recharge.
      * @param bike The electric bike to recharge
      */
-    public double recharge(ElectricBike bike){
-        double cost = 0;
-        if (bike==null){
-            throw new IllegalArgumentException("ElectricBike cannot be null");
+    public final double recharge(ElectricBike bike){
+        if (bike == null || bike.getBatteryLevel() >= bike.getBatteryCapacity()) {
+            return 0.0;
         }
-        int whToCharge= bike.getBatteryCapacity()- bike.getBatteryLevel();
-        if(whToCharge>0){
-            cost= whToCharge*chargingFee;
-            updateAmountCollected(cost);
-            addBikeRecharged(bike);
+        if (!isCompatible(bike)) {
+            return 0.0;
         }
+
+        int whToCharge = bike.getBatteryCapacity() - bike.getBatteryLevel();
+        double cost = calculateCost(whToCharge);
+
+        addBikeRecharged(bike);
+        updateAmountCollected(cost);
         return cost;
-    }
+   }
+   /**
+     * Calculates the recharge cost for the given energy amount.
+     * Subclasses may override this hook to apply discounts or surcharges
+     * without altering {@link #getChargingFee()}.
+     *
+     * @param whToCharge energy to supply in Wh
+     * @return recharge cost in EUR
+     */
+   protected double calculateCost(int whToCharge) {
+     return whToCharge * getChargingFee();
+   }
    /**
      * @return The identifier of the dock
      */
@@ -108,7 +121,7 @@ public abstract class Dock
    /**
      * @return The list of recharged bikes
      */
-    public List<ElectricBike> getBikesRecharged() {
+    public Set<ElectricBike> getBikesRecharged() {
         return this.bikesRecharged;
     }
    /**
@@ -136,7 +149,7 @@ public abstract class Dock
      * @param bike The electric bike to add
      */
     public void addBikeRecharged(ElectricBike bike) {
-        if (bike!=null && !bikesRecharged.contains(bike)) {
+        if (bike!=null) {
             this.bikesRecharged.add(bike);
         }
     }

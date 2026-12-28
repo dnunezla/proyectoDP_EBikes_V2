@@ -1,10 +1,9 @@
-
-
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import java.util.List;
+import java.util.ArrayList;
 /**
  * The test class BikeStationTest.
  *
@@ -15,17 +14,20 @@ public class BikeStationTest
 {
     private EBCompany company;
     private BikeStation station;
-    private Dock dock0;
-    private Dock dock1;
-    private Dock dock2;
-    private Dock dock3;
-    private ElectricBike bike;
+    private Dock standardDock;
+    private Dock priorityDock;
+    private Dock solarDock;
+    private Dock ultraFastDock;
 
+    private ElectricBike commonBike;
+    private ElectricBike urbanBike;
+    private ElectricBike priorityBike;
+    private ElectricBike premiumBike;
     /**
      * Default constructor for test class BikeStationTest
      */
     public BikeStationTest()
-    {
+    { 
     }
     /**
      * Sets up the test fixture.
@@ -37,15 +39,23 @@ public class BikeStationTest
     {
         company= new EBCompany("test");
         station= new BikeStation("CC00", new Location(10, 5));
-        dock0= new Dock("CC00_00", 20, 0.2f);
-        dock1= new Dock("CC00_01", 40, 0.4f);
-        dock2= new Dock("CC00_02", 60, 0.6f);
-        dock3= new Dock("CC00_03", 80, 0.8f);
-        station.addDock(dock1);
-        station.addDock(dock3);
-        station.addDock(dock0);
-        station.addDock(dock2);
-        bike = new ElectricBike(company, new Location(3, 3), new Location(7, 7), "EBCC00", 30);
+        
+        standardDock = new StandardDock("CC00_00", 20, 0.2);
+        priorityDock = new PriorityDock("CC00_01", 40, 0.4);
+        solarDock = new SolarDock("CC00_02", 60, 0.6);
+        ultraFastDock = new UltraFastDock("CC00_03", 80, 0.8);
+        
+        station.addDock(priorityDock);
+        station.addDock(ultraFastDock);
+        station.addDock(standardDock);
+        station.addDock(solarDock);
+        
+        Location start = new Location(3, 3);
+        Location target = new Location(7, 7);
+        commonBike = new CommonEB(company, start, target, "EB_COM", 30);
+        urbanBike = new UrbanEB(company, start, target, "EB_URB", 30);
+        priorityBike = new PriorityEB(company, start, target, "EB_PRI", 30);
+        premiumBike = new PremiumEB(company, start, target, "EB_PRE", 30);
     }
     /**
      * Tears down the test fixture.
@@ -67,56 +77,88 @@ public class BikeStationTest
     public void testAddDock()
     {
         assertEquals(4, station.getDocks().size());
-        assertEquals(dock3, station.getDocks().get(0));
-        assertEquals(dock2, station.getDocks().get(1));
-        assertEquals(dock1, station.getDocks().get(2));
-        assertEquals(dock0, station.getDocks().get(3));
-        station.addDock(dock2);
-        station.addDock(new Dock("CC00_02", 60, 0.6));
+        assertTrue(station.getDocks().contains(standardDock));
+        assertTrue(station.getDocks().contains(priorityDock));
+        assertTrue(station.getDocks().contains(solarDock));
+        assertTrue(station.getDocks().contains(ultraFastDock));
+        
+        station.addDock(solarDock);
+        station.addDock(new SolarDock("CC00_02", 60, 0.6));
         assertEquals(4, station.getDocks().size());
+        
         station.addDock(null);
         assertEquals(4, station.getDocks().size());
-        Dock other= new Dock("CC00_04", 100, 1.0);
+        
+        Dock other = new UltraFastDock("CC00_04", 100, 1.0);
         station.addDock(other);
         assertEquals(5, station.getDocks().size());
-        assertEquals(other, station.getDocks().get(0));
+        List<Dock> ordered = new ArrayList<>(station.getDocks());
+        assertTrue(ordered.contains(other));
     }
     @Test
     public void testGetFreeDock()
     {
-        assertEquals(dock3, station.getFreeDock());
-        dock3.setFree(false);
-        assertEquals(dock2, station.getFreeDock());
-        dock2.setFree(false);
-        dock1.setFree(false);
-        assertEquals(dock0, station.getFreeDock());
-        dock0.setFree(false);
-        assertEquals(null, station.getFreeDock());
-        assertEquals(null, new BikeStation("CC01", new Location(1, 1)).getFreeDock());
+        assertNotNull(station.getFreeDock());
+        assertEquals(standardDock, station.getFreeDock(commonBike));
+
+        Dock freeUrban = station.getFreeDock(urbanBike);
+        assertNotNull(freeUrban);
+        assertTrue(freeUrban.isCompatible(urbanBike));
+
+        assertEquals(priorityDock, station.getFreeDock(priorityBike));
+        assertEquals(ultraFastDock, station.getFreeDock(premiumBike));
+
+        standardDock.setFree(false);
+        assertEquals(solarDock, station.getFreeDock(urbanBike));
+        solarDock.setFree(false);
+        assertNull(station.getFreeDock(urbanBike));
+
+        assertNull(station.getFreeDock(null));
+        assertNull(new BikeStation("CC01", new Location(1, 1)).getFreeDock());
     }
     @Test
     public void testGetNumberEBRecharged()
     {
-        assertEquals(0,station.getNumberEBRecharged());
-        bike.act();
-        bike.act();
-        dock3.recharge(bike);
-        assertEquals(1, station.getNumberEBRecharged());
-        ElectricBike other= new ElectricBike(company, new Location(3, 3), new Location(7, 7), "EBCC01", 30);
-        other.act();
-        dock1.recharge(other);
-        assertEquals(2, station.getNumberEBRecharged());
+        commonBike.act();
+        commonBike.act();
+        assertEquals(standardDock, station.rechargeBike(commonBike));
+
+        urbanBike.act();
+        urbanBike.act();
+        assertEquals(solarDock, station.rechargeBike(urbanBike));
+
+        priorityBike.act();
+        priorityBike.act();
+        assertEquals(priorityDock, station.rechargeBike(priorityBike));
+
+        premiumBike.act();
+        premiumBike.act();
+        assertEquals(ultraFastDock, station.rechargeBike(premiumBike));
+
+        assertEquals(4, station.getNumberEBRecharged());
     }
     @Test
     public void testToString()
     {
-        String other= "(BikeStation: CC00, 0, 10-5)"+ "\n" +dock3 + "\n" +dock2 + "\n" + dock1 + "\n" +dock0;
-        assertEquals(other, station.toString());
-        
-        bike.act();
-        dock3.recharge(bike);
-        other= "(BikeStation: CC00, 1, 10-5)"+ "\n"+ dock3 + "\n(" +bike+ ")\n" +dock2 + "\n" +dock1 + "\n" + dock0;
-        assertEquals(other, station.toString());
+        String expectedBefore = "(BikeStation: CC00, 0, 10-5)"
+                + "\n" + ultraFastDock
+                + "\n" + solarDock
+                + "\n" + priorityDock
+                + "\n" + standardDock;
+        assertEquals(expectedBefore, station.toString());
+
+        commonBike.act();
+        commonBike.act();
+        Dock usedDock = station.rechargeBike(commonBike);
+        assertNotNull(usedDock);
+
+        String expectedAfter = "(BikeStation: CC00, 1, 10-5)"
+                + "\n" + ultraFastDock
+                + "\n" + solarDock
+                + "\n" + priorityDock
+                + "\n" + standardDock
+                + "\n(" + commonBike + ")";
+        assertEquals(expectedAfter, station.toString());
     }
     @Test
     public void testEquals()

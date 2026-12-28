@@ -4,12 +4,12 @@
 public class StandardDock extends Dock{
     /**
      * Creates a standard dock with the given charging parameters.
-     * @param id Dock identifier
-     * @param power Charging power
-     * @param factor Charging factor
+     * @param idDock Dock identifier
+     * @param chargingSpeed Charging speed
+     * @param chargingFee Charging fee
      */
-    public StandardDock(String id, int power, double factor){
-        super(id, power, factor);
+    public StandardDock(String idDock, int chargingSpeed, double chargingFee){
+        super(idDock, chargingSpeed, chargingFee);
     }
     /**
      * Checks whether this dock is compatible with the given bike.

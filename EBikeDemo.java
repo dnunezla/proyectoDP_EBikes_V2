@@ -66,8 +66,6 @@ public class EBikeDemo
         // TODO: Complete code here if needed
 
     }
-
-    
     /**
      * Creates predefined {@link BikeStation}s and adds them to the company.
      * The stations list is sorted by ID using {@link ComparatorBikeStationId}.
@@ -81,14 +79,12 @@ public class EBikeDemo
 
         // TODO: Complete code here if needed
     }
-
-    
     /**
      * Creates a fixed number of {@link Dock} units for each {@link BikeStation}
      * and orders the Docks within each station.
      */
     private void createDocks() {  
-        List<BikeStation> stations = company.getCityStations();
+        //List<BikeStation> stations = company.getCityStations();
         int j=0;
         for (BikeStation station : stations){
             for (int i=0;i<DEMO.getNumDocksToCreate();i++){
@@ -114,7 +110,7 @@ public class EBikeDemo
                 station.addDock(dock);
             }
             j++;
-            station.orderDocks();
+           // station.orderDocks();
         }    
     }
 
@@ -127,6 +123,6 @@ public class EBikeDemo
      */
     public static void main() {
         EBikeDemo demo = new EBikeDemo();
-        demo.run();
+        //demo.run();
     }
 }

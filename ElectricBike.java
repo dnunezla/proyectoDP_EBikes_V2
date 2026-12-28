@@ -23,6 +23,7 @@ import java.util.Iterator;
     private int wsCharged;
     private int chargesCount;
     private double chargesCost;
+    private int arrivingStep;
     private List<Dock> docksUsed;
     
     /**
@@ -64,6 +65,7 @@ import java.util.Iterator;
         this.wsCharged=0;
         this.chargesCount= 0;
         this.chargesCost= 0;
+        this.arrivingStep = EBikeDemo.MAXSTEPS;
         this.docksUsed=new ArrayList<Dock>();
     }
     /**
@@ -129,13 +131,8 @@ import java.util.Iterator;
     /**
      * @return The simulation step in which the bike arrived at its target location.
      */
-     public Integer getArrivingStep()
-    {
-        int step= EBikeDemo.MAXSTEPS;
-        if(location.equals(targetLocation)){
-            step= (EBikeDemo.MAXSTEPS-1)- idleCount;
-        }
-        return step;
+     public Integer getArrivingStep(){
+         return arrivingStep;
     }
     public String locationToString(){
         String result=location.toString();
@@ -246,6 +243,9 @@ import java.util.Iterator;
                bestTotal= total;
            }
         }
+        if (best != null) {
+            rechargingLocation = best.getLocation();
+        }
     }
     /**
      * Get the Manhattan-like distance to the final target location from the current location.
@@ -264,7 +264,7 @@ import java.util.Iterator;
     {
         BikeStation station = this.company.getBikeStation(this.location);
         if (station != null) {
-            Dock freeDock=station.getFreeDock();
+            Dock freeDock=station.getFreeDock(this);
             if (freeDock!=null) {
                 int neededWh= batteryCapacity-batteryLevel;
                 double cost= freeDock.recharge(this);
@@ -314,7 +314,9 @@ import java.util.Iterator;
             Location nextStep=location.nextLocation(destination);
             location=nextStep;
             reduceBatteryLevel();
-
+            if (location.equals(targetLocation) && arrivingStep == EBikeDemo.MAXSTEPS) {
+                arrivingStep = (EBikeDemo.MAXSTEPS - 1) - idleCount;
+            }
             if (rechargingLocation!=null && location.equals(rechargingLocation)) {
                 recharge();
             }
