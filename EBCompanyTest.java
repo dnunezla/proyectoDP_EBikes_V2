@@ -33,7 +33,8 @@ public class EBCompanyTest
     @BeforeEach
     public void setUp()
     {
-        company= new EBCompany("Cáceres eBikes");
+        EBCompany.resetCompanyForTests();
+        company = EBCompany.getInstance("TestCompany");
         station0 = new BikeStation("CC00", new Location(10, 5));
         station1 = new BikeStation("CC01", new Location(10, 11));
         company.addBikeStation(station0);

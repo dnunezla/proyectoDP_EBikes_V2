@@ -1,5 +1,5 @@
 /**
- * Common electric bike.
+ * Premium electric bike.
  * @author Daniel y Jesús
  * @version 2026.12.22
  */

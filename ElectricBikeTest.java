@@ -33,7 +33,8 @@ public class ElectricBikeTest
     @BeforeEach
     public void setUp()
     {
-        company = new EBCompany("Test Company");
+        EBCompany.resetCompanyForTests();
+        company = EBCompany.getInstance("TestCompany");
 
         BikeStation station0 = new BikeStation("CC00", new Location(10, 5));
         station0.addDock(new StandardDock("CC00_03", 80, 0.8));

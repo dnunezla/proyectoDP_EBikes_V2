@@ -37,7 +37,9 @@ public class BikeStationTest
     @BeforeEach
     public void setUp()
     {
-        company= new EBCompany("test");
+        EBCompany.resetCompanyForTests();
+        company = EBCompany.getInstance("TestCompany");
+        
         station= new BikeStation("CC00", new Location(10, 5));
         
         standardDock = new StandardDock("CC00_00", 20, 0.2);

@@ -9,7 +9,7 @@ import java.util.Iterator;
  * @version 2026.10.13
  */
 
-  public class ElectricBike
+public class ElectricBike
 {
     // instance variables - replace the example below with your own
     private String id_eB;
@@ -25,7 +25,7 @@ import java.util.Iterator;
     private double chargesCost;
     private int arrivingStep;
     private List<Dock> docksUsed;
-    
+
     /**
      * Constructor of class ElectricBike.
      * @param company The EB's operating company. Must not be null.
@@ -68,72 +68,84 @@ import java.util.Iterator;
         this.arrivingStep = EBikeDemo.MAXSTEPS;
         this.docksUsed=new ArrayList<Dock>();
     }
+
     /**
      * @return The id of the electric bike.
      */
     public String getId_eB(){
         return id_eB;
     }
+
     /**
      * @return The company of the electric bike.
      */
     public EBCompany getCompany(){
         return company;
     }
+
     /**
      * @return The location of the electric bike.
      */
     public Location getLocation(){
         return location;
     }
+
     /**
      * @return The count of times the bike has been idle.
      */
     public int getIdleCount(){
         return idleCount;
     }
+
     /**
      * @return The maximum battery capacity.
      */
     public int getBatteryCapacity(){
         return batteryCapacity;
     }
+
     /**
      * @return The current battery level.
      */
     public int getBatteryLevel(){
         return batteryLevel;
     }
+
     /**
      * @return The number of charging stations visited.
      */
     public int getWsCharged(){
         return wsCharged;
     }
+
     /**
      * @return The total count of charges.
      */
     public int getChargesCount(){
         return chargesCount;
     }
+
     /**
      * @return The cost of charges.
      */
     public double getChargesCost(){
         return chargesCost;
     }
+
     /**
      * @return The pointer to the list's beginning .
      */
     public List<Dock> getDocksUsed(){
         return docksUsed;
     }
+
     /**
      * @return The simulation step in which the bike arrived at its target location.
      */
-     public Integer getArrivingStep(){
-         return arrivingStep;
+    public Integer getArrivingStep(){
+        return arrivingStep;
     }
+
     public String locationToString(){
         String result=location.toString();
         if (rechargingLocation!=null) {
@@ -142,13 +154,15 @@ import java.util.Iterator;
         result=result+ ", " +targetLocation.toString();
         return result;
     }
+
     @Override
     public String toString(){
         return getClass().getName()+ ": "+getId_eB()+ ", " +getBatteryCapacity()+ "wh, " 
         +getBatteryLevel() +"wh, " +getChargesCount() +", " +getChargesCost() +"€, " +getIdleCount()+
         ", "+locationToString();
     }
-     /**
+
+    /**
      * Set the current location.
      * @param location Where it is. Must not be null.
      * @throws NullPointerException If location is null.
@@ -160,6 +174,7 @@ import java.util.Iterator;
         }
         this.location= location;
     }
+
     /**
      * Get the final target location.
      * @return Where this bike is ultimately headed.
@@ -168,6 +183,7 @@ import java.util.Iterator;
     {
         return targetLocation;
     }
+
     /**
      * Get the temporary recharging location.
      * @return The {@link Location} of the next {@link BikeStation} to visit, or null if no recharge is planned.
@@ -176,6 +192,7 @@ import java.util.Iterator;
     {
         return rechargingLocation;
     }
+
     /**
      * Set the required final target location.
      * @param location Where to go. Must not be null.
@@ -188,6 +205,7 @@ import java.util.Iterator;
         }
         targetLocation= location;
     }
+
     /**
      * Calculates the optimal route for the bike. 
      * If there isn't enough battery to reach the target, it attempts to find an intermediate 
@@ -200,14 +218,16 @@ import java.util.Iterator;
             calculateRechargingPosition();
         }
     }
+
     /**
      * Gets a string representation of the planned route, including the recharging stop if one exists.
      * @return A string showing the route: {@code currentLocation -> [rechargingLocation ->] targetLocation}.
      */
     public String getStringRoute()
     {
-       return location+ " -> " +targetLocation;
+        return location+ " -> " +targetLocation;
     }
+
     /**
      * Checks if the current battery level is sufficient to cover a given distance.
      * @param target Destination location to check.
@@ -224,6 +244,7 @@ import java.util.Iterator;
         }
         return hasEnough;
     }
+
     /**
      * Determines the optimal intermediate {@link BikeStation} to visit for recharging
      * if the bike cannot reach the final target directly.
@@ -231,22 +252,29 @@ import java.util.Iterator;
      */
     public void calculateRechargingPosition()
     {
-        Iterator<BikeStation> it= company.getStations().iterator();
-        BikeStation best= null;
-        int bestTotal= Integer.MAX_VALUE;
-        while(it.hasNext()){
-           BikeStation station= it.next();
-           Location stationLocation= station.getLocation();
-           int total= location.distance(stationLocation)+stationLocation.distance(targetLocation);
-           if(enoughBattery(stationLocation) && total<bestTotal) {
-               best= station;
-               bestTotal= total;
-           }
-        }
-        if (best != null) {
-            rechargingLocation = best.getLocation();
+        rechargingLocation = null;
+        Iterator<BikeStation> it = company.getStations().iterator();
+        BikeStation best = null;
+        int bestTotal = Integer.MAX_VALUE;
+        int distActual = location.distance(targetLocation);
+        while (it.hasNext()) {
+            BikeStation station = it.next();
+            Location stationLocation = station.getLocation();
+            int distAlDestino = stationLocation.distance(targetLocation);
+            if (station.getFreeDock(this) != null && enoughBattery(stationLocation)
+            && distAlDestino < distActual) {
+                int total = location.distance(stationLocation) + distAlDestino;
+                if (total < bestTotal) {
+                    best = station;
+                    bestTotal = total;
+                }
+            }
+            if (best != null) {
+                rechargingLocation = best.getLocation();
+            }
         }
     }
+
     /**
      * Get the Manhattan-like distance to the final target location from the current location.
      * @return The distance to the target location.
@@ -255,6 +283,7 @@ import java.util.Iterator;
     {
         return location.distance(targetLocation);
     }
+
     /**
      * Simulates the recharging process when the bike arrives at a {@code rechargingLocation}.
      * The battery is charged to full capacity, the cost is calculated, and the route is recalculated.
@@ -268,17 +297,18 @@ import java.util.Iterator;
             if (freeDock!=null) {
                 int neededWh= batteryCapacity-batteryLevel;
                 double cost= freeDock.recharge(this);
-                
+
                 batteryLevel=batteryCapacity;
                 wsCharged= wsCharged+neededWh;
                 incrementCharges();
                 incrementChargesCost(cost);
                 docksUsed.add(freeDock);
-                
+
                 calculateRoute();
             }
         }
     } 
+
     /**
      * Increments the count of recharges performed by this bike.
      */
@@ -286,6 +316,7 @@ import java.util.Iterator;
     {
         chargesCount++;
     }
+
     /**
      * Adds a cost amount to the total charges cost.
      * @param cost The cost of the recharge to add
@@ -294,6 +325,7 @@ import java.util.Iterator;
     {
         chargesCost=chargesCost+cost; 
     }   
+
     /**
      * Carries out a single step of the bike's actions.
      * Moves one step towards the target (recharging or final) or stays idle.
@@ -310,10 +342,7 @@ import java.util.Iterator;
             if (rechargingLocation!=null) {
                 destination= rechargingLocation;
             }
-
-            Location nextStep=location.nextLocation(destination);
-            location=nextStep;
-            reduceBatteryLevel();
+            moveTowards(destination);
             if (location.equals(targetLocation) && arrivingStep == EBikeDemo.MAXSTEPS) {
                 arrivingStep = (EBikeDemo.MAXSTEPS - 1) - idleCount;
             }
@@ -321,6 +350,13 @@ import java.util.Iterator;
                 recharge();
             }
         }
+    }
+    //template method para un furuto, si algun tipo de bici altera la 
+    //forma de moverse
+    protected void moveTowards(Location destination)
+    {
+        location = location.nextLocation(destination);
+        reduceBatteryLevel();
     }
     /**
      * Reduces the battery level by the cost of one movement step (defined in {@link EBCompany#MOVINGCOST}).
@@ -334,6 +370,7 @@ import java.util.Iterator;
             batteryLevel=0;
         }
     }
+
     /**
      * Checks if two electric bikes are equal by comparing their id
      * @param obj The object to compare with
@@ -351,6 +388,7 @@ import java.util.Iterator;
         }
         return result;
     }
+
     /**
      * Returns a hash code consistent with equals
      * @return The hash code of the id of the bike

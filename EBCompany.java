@@ -10,7 +10,9 @@ import java.util.Iterator;
  */
 public class EBCompany
 {
-    // instance variables - replace the example below with your own
+    //esto es para Singleton
+    private static volatile EBCompany instance;
+    
     public static final int MOVINGCOST=5;
 
     private String name;
@@ -20,14 +22,30 @@ public class EBCompany
      * Constructor for objects of class EVCompany
      * @param name The name of the company
      */
-    public EBCompany(String name)
+    private EBCompany(String name)
     {
         // initialise instance variables
         this.name=name;
         stations= new ArrayList<BikeStation> ();
         subscribedBikes= new ArrayList<ElectricBike> ();
     }
-    /**
+    public static EBCompany getInstance(String name)
+    {
+        if (instance == null) {
+            synchronized (EBCompany.class) {
+                if (instance == null) {
+                    instance = new EBCompany(name);
+                }
+            }
+        }
+        return instance;
+    }
+    public static EBCompany resetCompanyForTests()
+    {
+        instance=null;
+        return instance;
+    }
+      /**
      * Adds an {@link ElectricBike} to the company's fleet
      * @param bike The electric bike to add
      * @throws IllegalArgumentException if the electric bike is null

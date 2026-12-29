@@ -27,6 +27,7 @@ public class DockTest
      */
     public DockTest() {
     }
+
     /**
      * Sets up the test fixture.
      *
@@ -34,8 +35,8 @@ public class DockTest
      */
     @BeforeEach
     public void setUp(){
-        company = new EBCompany("Test Company");
-
+        EBCompany.resetCompanyForTests();
+        company = EBCompany.getInstance("TestCompany");
         standardDock = new StandardDock("CC00_00", 80, 0.8);
         priorityDock = new PriorityDock("CC00_01", 60, 0.6);
         solarDock = new SolarDock("CC00_02", 40, 0.2);
@@ -49,6 +50,7 @@ public class DockTest
         premiumBike = new PremiumEB(company, start, target, "EBCC03", 30);
         fullBatteryBike = new CommonEB(company, start, target, "EBCC04", 30);
     }
+
     /**
      * Tears down the test fixture.
      *
@@ -57,6 +59,7 @@ public class DockTest
     @AfterEach
     public void tearDown(){
     }
+
     @Test
     public void testConstructor(){
         assertEquals("CC00_03", ultraFastDock.getIdDock());
@@ -66,6 +69,7 @@ public class DockTest
         assertEquals(0.0, ultraFastDock.getAmountCollected(), 0.001);
         assertTrue(ultraFastDock.isFree());
     }
+
     @Test
     public void testToString(){
         assertEquals("(Dock: CC00_00, 80wh, 0.8€, 0, 0.0€)", standardDock.toString());
@@ -75,6 +79,7 @@ public class DockTest
         standardDock.recharge(commonBike);
         assertEquals("(Dock: CC00_00, 80wh, 0.8€, 1, 8.0€)", standardDock.toString());
     }
+
     @Test
     public void testRechargeCompatibilityAndCosts(){
         // Incompatible bikes should not be recharged
@@ -102,6 +107,7 @@ public class DockTest
         double priorityCost = priorityDock.recharge(priorityBike);
         assertTrue(priorityCost > 0.0);
     }
+
     @Test
     public void testRechargeFullBattery(){
         double cost = standardDock.recharge(fullBatteryBike);
@@ -109,6 +115,7 @@ public class DockTest
         assertEquals(0, standardDock.getNumberEBRecharged());
         assertEquals(0.0, standardDock.getAmountCollected(), 0.001);
     }
+
     @Test
     public void testAddBikeRecharged(){
         standardDock.addBikeRecharged(commonBike);
@@ -124,6 +131,7 @@ public class DockTest
         standardDock.addBikeRecharged(null);
         assertEquals(2, standardDock.getNumberEBRecharged());
     }
+
     @Test
     public void testGetNumberEBRecharged(){
         assertEquals(0, standardDock.getNumberEBRecharged());
@@ -132,6 +140,7 @@ public class DockTest
         standardDock.addBikeRecharged(fullBatteryBike);
         assertEquals(2, standardDock.getNumberEBRecharged());
     }
+
     @Test
     public void testUpdateAmountCollected(){
         standardDock.updateAmountCollected(5.0);
@@ -139,6 +148,7 @@ public class DockTest
         standardDock.updateAmountCollected(2.5);
         assertEquals(7.5, standardDock.getAmountCollected(), 0.001);
     }
+
     @Test
     public void testEquals(){
         assertTrue(ultraFastDock.equals(ultraFastDock));
