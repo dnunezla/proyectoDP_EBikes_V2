@@ -16,8 +16,8 @@ public abstract class Dock
     private Set<ElectricBike> bikesRecharged;
     private double amountCollected;
     private boolean free;
-     
-   /**
+
+    /**
      * Constructor for objects of class Dock
      * Creates a new dock with its id, charging speed, and fee
      * @param id The dock identifier (must have 7 characters)
@@ -41,34 +41,38 @@ public abstract class Dock
         this.bikesRecharged = new HashSet<ElectricBike>();
         this.amountCollected = 0;
         this.free=true;
-   }
-   /**
+    }
+
+    /**
      * Checks whether this dock is compatible with the given bike.
      * @param bike The bike to check
      * @return true if the bike can be recharged here
      */
     public abstract boolean isCompatible(ElectricBike bike);
-   /**
+
+    /**
      * Returns a string representation of the dock, including its ID, speed, fee, and the number of EVs recharged.
      * @return A string representation of the dock
      */
     @Override
     public String toString(){
         String result="(Dock: " + idDock + ", " + chargingSpeed + "wh, " + 
-        chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected()+"€)";
+            chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected()+"€)";
         return result;
     }    
-   /**
+
+    /**
      * @return The total number of {@link ElectricBike}s that have been recharged by this dock
      */
     public int getNumberEBRecharged(){
-       int result=0;
-       if (bikesRecharged!= null){
+        int result=0;
+        if (bikesRecharged!= null){
             result=bikesRecharged.size();
-       }
-       return result;
+        }
+        return result;
     }
-   /**
+
+    /**
      * Simulates the charging process for an {@link ElectricBike}
      * Increases the amount collected and registers the bike as recharged
      * @return The cost of the recharge.
@@ -88,8 +92,9 @@ public abstract class Dock
         addBikeRecharged(bike);
         updateAmountCollected(cost);
         return cost;
-   }
-   /**
+    }
+
+    /**
      * Calculates the recharge cost for the given energy amount.
      * Subclasses may override this hook to apply discounts or surcharges
      * without altering {@link #getChargingFee()}.
@@ -97,54 +102,62 @@ public abstract class Dock
      * @param whToCharge energy to supply in Wh
      * @return recharge cost in EUR
      */
-   protected double calculateCost(int whToCharge) {
-     return whToCharge * getChargingFee();
-   }
-   /**
+    protected double calculateCost(int whToCharge) {
+        return whToCharge * getChargingFee();
+    }
+
+    /**
      * @return The identifier of the dock
      */
     public String getIdDock() {
         return this.idDock;
     }
-   /**
+
+    /**
      * @return The charging speed of the dock
      */
     public int getChargingSpeed() {
         return this.chargingSpeed;
     }
-   /**
+
+    /**
      * @return The fee for recharging
      */
     public double getChargingFee() {
         return this.chargingFee;
     }
-   /**
+
+    /**
      * @return The list of recharged bikes
      */
     public Set<ElectricBike> getBikesRecharged() {
         return this.bikesRecharged;
     }
-   /**
+
+    /**
      * @return The total amount collected
      */
     public double getAmountCollected() {
         return amountCollected;
     }
-   /**
+
+    /**
      * Checks if the dock is free
      * @return true if free, if not false
      */
     public boolean isFree() {
         return this.free;
     }
-   /**
+
+    /**
      * Sets the availability status of the dock
      * @param free The new free status
      */
     public void setFree(boolean free) {
         this.free = free;
     }
-   /**
+
+    /**
      * Adds an electric bike to the list of recharged bikes if it is not null.
      * @param bike The electric bike to add
      */
@@ -153,19 +166,21 @@ public abstract class Dock
             this.bikesRecharged.add(bike);
         }
     }
-   /**
+
+    /**
      * Adds the money from a recharge to the total amount collected by the dock
      * @param amount The amount of money to add
      */
-   public void updateAmountCollected(double amount) {
-           this.amountCollected= this.amountCollected+ amount;
+    public void updateAmountCollected(double amount) {
+        this.amountCollected= this.amountCollected+ amount;
     }
-   /**
+
+    /**
      * Checks if two docks are equal by comparing their id
      * @param obj The object to compare with
      * @return true if both docks have the same id, false if not
      */
-   public boolean equals(Object obj)
+    public boolean equals(Object obj)
     {
         boolean equal=false;
         if (this==obj) {
@@ -180,12 +195,13 @@ public abstract class Dock
         }
         return equal;
     }
-   /**
+
+    /**
      * Returns a hash code consistent with equals
      * @return The hash code of the id of the dock
      */
-   @Override
+    @Override
     public int hashCode(){
-    return idDock.hashCode();
-   }
+        return idDock.hashCode();
+    }
 }

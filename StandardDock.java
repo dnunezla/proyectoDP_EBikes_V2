@@ -11,6 +11,7 @@ public class StandardDock extends Dock{
     public StandardDock(String idDock, int chargingSpeed, double chargingFee){
         super(idDock, chargingSpeed, chargingFee);
     }
+
     /**
      * Checks whether this dock is compatible with the given bike.
      * @param bike The bike to check

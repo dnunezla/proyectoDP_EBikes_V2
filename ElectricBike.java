@@ -215,7 +215,7 @@ public class ElectricBike
     {
         rechargingLocation=null;
         if (!enoughBattery(targetLocation)) {
-            calculateRechargingPosition();
+            rechargingLocation=calculateRechargingPosition();
         }
     }
 
@@ -225,7 +225,10 @@ public class ElectricBike
      */
     public String getStringRoute()
     {
-        return location+ " -> " +targetLocation;
+        if (rechargingLocation != null) {
+            return location + " -> " + rechargingLocation + " -> " + targetLocation;
+        }
+        return location + " -> " + targetLocation;
     }
 
     /**
@@ -245,34 +248,50 @@ public class ElectricBike
         return hasEnough;
     }
 
+    protected boolean isBetterStation(Location candidateLocation, Dock candidateDock,
+    Location bestLocation, Dock bestDock)
+    {
+        double candidateDist = location.distance(candidateLocation)
+            + candidateLocation.distance(targetLocation);
+        double bestDist = location.distance(bestLocation)
+            + bestLocation.distance(targetLocation);
+        return candidateDist < bestDist;
+    }
+
+    protected Dock selectCandidateDock(BikeStation station)
+    {
+        Dock selected = null;
+        if (station != null) {
+            selected = station.getFreeDock(this);
+        }
+        return selected;
+    }
+
     /**
      * Determines the optimal intermediate {@link BikeStation} to visit for recharging
      * if the bike cannot reach the final target directly.
      * Sets {@code rechargingLocation} to the chosen station's location.
      */
-    public void calculateRechargingPosition()
+
+    protected Location calculateRechargingPosition()
     {
-        rechargingLocation = null;
+        Location bestLocation = null;
+        Dock bestDock = null;
+
         Iterator<BikeStation> it = company.getStations().iterator();
-        BikeStation best = null;
-        int bestTotal = Integer.MAX_VALUE;
-        int distActual = location.distance(targetLocation);
         while (it.hasNext()) {
             BikeStation station = it.next();
             Location stationLocation = station.getLocation();
-            int distAlDestino = stationLocation.distance(targetLocation);
-            if (station.getFreeDock(this) != null && enoughBattery(stationLocation)
-            && distAlDestino < distActual) {
-                int total = location.distance(stationLocation) + distAlDestino;
-                if (total < bestTotal) {
-                    best = station;
-                    bestTotal = total;
+            if (!stationLocation.equals(location) && enoughBattery(stationLocation)) {
+                Dock candidateDock = selectCandidateDock(station);
+                if (candidateDock != null && (bestDock == null
+                    || isBetterStation(stationLocation, candidateDock, bestLocation, bestDock))) {
+                    bestLocation = stationLocation;
+                    bestDock = candidateDock;
                 }
             }
-            if (best != null) {
-                rechargingLocation = best.getLocation();
-            }
         }
+        return bestLocation;
     }
 
     /**
@@ -285,6 +304,15 @@ public class ElectricBike
     }
 
     /**
+     * Hook indicating whether this bike type should notify the company after a recharge.
+     * @return true if the company must be notified, false otherwise
+     */
+    protected boolean shouldNotifyCompany()
+    {
+        return true;
+    }
+
+    /**
      * Simulates the recharging process when the bike arrives at a {@code rechargingLocation}.
      * The battery is charged to full capacity, the cost is calculated, and the route is recalculated.
      * Updates the battery level and total cost and recalculates the route
@@ -293,7 +321,7 @@ public class ElectricBike
     {
         BikeStation station = this.company.getBikeStation(this.location);
         if (station != null) {
-            Dock freeDock=station.getFreeDock(this);
+            Dock freeDock = selectCandidateDock(station);
             if (freeDock!=null) {
                 int neededWh= batteryCapacity-batteryLevel;
                 double cost= freeDock.recharge(this);
@@ -304,6 +332,9 @@ public class ElectricBike
                 incrementChargesCost(cost);
                 docksUsed.add(freeDock);
 
+                if (shouldNotifyCompany()) {
+                    company.notifyCharge(freeDock, this);
+                }
                 calculateRoute();
             }
         }
@@ -358,6 +389,7 @@ public class ElectricBike
         location = location.nextLocation(destination);
         reduceBatteryLevel();
     }
+
     /**
      * Reduces the battery level by the cost of one movement step (defined in {@link EBCompany#MOVINGCOST}).
      * Ensures the battery level does not go below zero.

@@ -15,7 +15,7 @@ public class CommonEB extends ElectricBike
      * @param batteryCapacity The maximum capacity of the battery
      */
     public CommonEB(EBCompany company, Location location, Location targetLocation,
-            String id, int batteryCapacity)
+    String id, int batteryCapacity)
     {
         super(company, location, targetLocation, id, batteryCapacity);
     }

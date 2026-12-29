@@ -15,8 +15,7 @@ public enum DemoType
     MEDIUM ("MEDIUM DEMO", 7, 5, 4),
     /** Advanced scenario: 10 bikes, 5 stations, 4 docks per station. */
     ADVANCED ("ADVANCED DEMO", 10, 5, 4);
-    
-    
+
     /** Descriptive name of the scenario. */
     private String name;
     /** Number of {@link ElectricBike}s to create. */
@@ -25,7 +24,7 @@ public enum DemoType
     private int numStationsToCreate;
     /** Number of {@link Dock}s to create per station. */
     private int numDocksToCreate;
-    
+
     /**
      * Constructor for the demo types.
      * @param name Descriptive name.
@@ -39,28 +38,28 @@ public enum DemoType
         this.numStationsToCreate = numStationsToCreate;
         this.numDocksToCreate = numDocksToCreate;
     }
-    
+
     /**
      * @return The descriptive name of the demo.
      */
     public String getName(){
         return name;
     }
-    
+
     /**
      * @return The number of bikes that will be created for this scenario.
      */
     public int getNumBikesToCreate(){
         return numBikesToCreate;
     }
-    
+
     /**
      * @return The number of bike stations that will be created for this scenario.
      */
     public int getNumStationsToCreate(){
         return numStationsToCreate;
     }
-    
+
     /**
      * @return The number of docks that will be created in each station.
      */

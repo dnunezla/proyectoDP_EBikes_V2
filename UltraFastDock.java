@@ -14,6 +14,7 @@ public class UltraFastDock extends Dock{
     public UltraFastDock(String id, int power, double factor){
         super(id, power, factor);
     }
+
     /**
      * Checks whether this dock is compatible with the given bike
      * @param bike The bike to check
@@ -23,6 +24,7 @@ public class UltraFastDock extends Dock{
     public boolean isCompatible(ElectricBike bike){
         return (bike instanceof PremiumEB);
     }
+
     /**
      * Calculates the recharge cost applying a 10% surcharge
      * @param whToCharge energy to supply in Wh

@@ -8,7 +8,7 @@ import java.util.TreeSet;
  * @author DP classes 
  * @version 2026.10.13
  */
-  public class BikeStation
+public class BikeStation
 {
     // instance variables - replace the example below with your own
     private String idStation;
@@ -21,10 +21,11 @@ import java.util.TreeSet;
      */
     public BikeStation()
     {
-         idStation= "CC00";
-         location= new Location(0,0);
-         docks= new TreeSet<Dock>(new ComparatorDocks());
+        idStation= "CC00";
+        location= new Location(0,0);
+        docks= new TreeSet<Dock>(new ComparatorDocks());
     }
+
     /**
      * Constructor for objects of class BikeStation
      * Creates a station with a specific id and location
@@ -40,10 +41,11 @@ import java.util.TreeSet;
         if (location==null) {
             throw new NullPointerException("Location must not be null");
         }
-         this.idStation= id;
-         this.location= location;
+        this.idStation= id;
+        this.location= location;
         docks= new TreeSet<Dock>(new ComparatorDocks());
     }
+
     /**
      * Retrieves the first free {@link Dock} compatible with the given bike
      * according to the station's dock ordering.
@@ -63,6 +65,7 @@ import java.util.TreeSet;
         }
         return freeDock;
     }
+
     /**
      * Retrieves the first free {@link Dock} found at the station.
      * @return A free {@link Dock}, or null if none is free
@@ -78,6 +81,7 @@ import java.util.TreeSet;
         }
         return freeDock;
     }
+
     /**
      * Recharges the given bike at the first compatible free dock in this station.
      * @param bike The bike to recharge
@@ -92,6 +96,7 @@ import java.util.TreeSet;
         }
         return selectedDock;
     }
+
     /**
      * @return The unique identifier of the charging station.
      */
@@ -99,16 +104,18 @@ import java.util.TreeSet;
     { 
         return idStation;
     }
+
     /**
      * Adds a new {@link Dock} to the station.
      * @param dock The new Dock unit.
      */
     public void addDock(Dock dock)
     {
-       if(dock!=null){
-           docks.add(dock);
-       }
+        if(dock!=null){
+            docks.add(dock);
+        }
     }
+
     /**
      * Set the current location of the charging station.
      * @param location Where it is. Must not be null.
@@ -121,6 +128,7 @@ import java.util.TreeSet;
         }
         this.location=location;
     }
+
     /**
      * Gets the current location of the station
      * @return The location of the station
@@ -129,6 +137,7 @@ import java.util.TreeSet;
         Location result = location;
         return result;
     }
+
     /**
      * Gets the list of docks in this station
      * @return The set of docks
@@ -137,6 +146,7 @@ import java.util.TreeSet;
         Set<Dock> result = docks;
         return result;
     }
+
     /**
      * Returns a string with the station info and its docks and the bikes recharged
      * @return A string with the station details
@@ -145,13 +155,14 @@ import java.util.TreeSet;
     public String toString() {
         String result = "(BikeStation: " + idStation + ", " + getNumberEBRecharged() + ", " + location + ")";
         for (Dock dock : docks) {
-             result = result + "\n" + dock.toString();
-             for (ElectricBike eb : dock.getBikesRecharged()) {
-                  result = result + "\n(" + eb.toString() + ")";
-             }
+            result = result + "\n" + dock.toString();
+            for (ElectricBike eb : dock.getBikesRecharged()) {
+                result = result + "\n(" + eb.toString() + ")";
+            }
         }
         return result;
     }
+
     /**
      * Checks if two stations are equal by comparing their id and location
      * @param obj The object to compare with
@@ -174,7 +185,8 @@ import java.util.TreeSet;
         }
         return equal;
     }
-        /**
+
+    /**
      * Returns a hash code consistent with equals
      * @return The hash code of the id and the location
      */
@@ -183,14 +195,15 @@ import java.util.TreeSet;
     {
         return Objects.hash(idStation, location);
     }
+
     /**    
-    *@return The total number of electric bikes recharged across 
-    *all docks in this station.
-    */
+     *@return The total number of electric bikes recharged across 
+     *all docks in this station.
+     */
     public int getNumberEBRecharged(){
         int total = 0;
         for (Dock dock : docks) {
-             total = total + dock.getNumberEBRecharged();
+            total = total + dock.getNumberEBRecharged();
         }
         return total;
     }

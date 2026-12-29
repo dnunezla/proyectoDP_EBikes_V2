@@ -14,6 +14,7 @@ public class SolarDock extends Dock{
     {
         super(idDock, chargingSpeed, chargingFee);
     }
+
     /**
      * Checks whether this dock is compatible with the given bike.
      * SolarDock accepts only {@link UrbanEB}.
@@ -24,6 +25,7 @@ public class SolarDock extends Dock{
     public boolean isCompatible(ElectricBike bike){
         return (bike instanceof UrbanEB);
     }
+
     /**
      * Calculates the recharge cost applying a 10% renewable energy discount.
      *

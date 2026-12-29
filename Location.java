@@ -12,7 +12,7 @@ public class Location
     private int x;
     private int y;
 
-     /**
+    /**
      * Model a location in the city.
      * @param x The x coordinate. Must be non-negative.
      * @param y The y coordinate. Must be non-negative.
@@ -22,15 +22,16 @@ public class Location
     {
         if(x< 0 || x>EBikeDemo.MAXX-1) {
             throw new IllegalArgumentException(
-                        "Negative x-coordinate or x gets over the maximum: " + x);
+                "Negative x-coordinate or x gets over the maximum: " + x);
         }
         if(y< 0 || y>EBikeDemo.MAXY-1) {
             throw new IllegalArgumentException(
-                        "Negative y-coordinate or y gets over the maximum: " + y);
+                "Negative y-coordinate or y gets over the maximum: " + y);
         }        
         this.x = x;
         this.y = y;
     }
+
     /**
      * Generates the next location to visit in a direct line (Manhattan-style diagonal/straight move) 
      * from this location to the destination.
@@ -45,20 +46,21 @@ public class Location
         if(destination==null) {
             throw new IllegalArgumentException("destination cannot be null");
         }else{
-             if(x1< destination.getX()){
-               x1=x1+1;
-              }else if(x1>destination.getX()){
-               x1=x1-1;
-              }
-             if(y1<destination.getY()){
-               y1=y1+1;
-              }else if(y1>destination.getY()){
+            if(x1< destination.getX()){
+                x1=x1+1;
+            }else if(x1>destination.getX()){
+                x1=x1-1;
+            }
+            if(y1<destination.getY()){
+                y1=y1+1;
+            }else if(y1>destination.getY()){
                 y1=y1-1;
-              }
+            }
 
-        return new Location(x1, y1);
-      }
+            return new Location(x1, y1);
+        }
     }
+
     /**
      * Determines the number of movements required to get from here to the destination, 
      * using the Chebyshev distance (maximum of the absolute differences of the coordinates).
@@ -68,13 +70,13 @@ public class Location
     public int distance(Location destination)
     {
         int result;
-        
+
         if(destination==null) {
             throw new IllegalArgumentException("destination cannot be null");
         }
         int differenceX= destination.getX()-this.x;
         int differenceY= destination.getY()-this.y;
-    
+
         if (differenceX<0){
             differenceX= -differenceX;
         }
@@ -88,6 +90,7 @@ public class Location
         }
         return result;
     }
+
     /**
      * Implement content equality for locations.
      * @param other The object to compare with.
@@ -98,15 +101,16 @@ public class Location
     {
         boolean result;
         if (this==other){
-             result=true;
+            result=true;
         } else if(other==null || getClass()!=other.getClass() ){
             result=false;
-            }else{
-                Location loc = (Location) other;
-                result = (this.x==loc.getX()) && (this.y==loc.getY());
-            }
+        }else{
+            Location loc = (Location) other;
+            result = (this.x==loc.getX()) && (this.y==loc.getY());
+        }
         return result;
     }
+
     /**
      * @return A string representation of the location in the format "x-y".
      */
@@ -115,6 +119,7 @@ public class Location
     {
         return x + "-" + y;
     }
+
     /**
      * Generates a hash code for the location.
      * It uses the top 16 bits for the y value and the bottom 16 bits for the x value
@@ -126,13 +131,15 @@ public class Location
     {
         return (y << 16) + x;
     }
-     /**
+
+    /**
      * @return The x coordinate.
      */
     public int getX()
     {
         return x;
     }
+
     /**
      * @return The y coordinate.
      */

@@ -12,6 +12,7 @@ public class PriorityDock extends Dock{
     {
         super(idDock, chargingSpeed, chargingFee);
     }
+
     /**
      * Checks whether this dock is compatible with the given bike.
      * @param bike The bike to check
