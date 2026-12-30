@@ -146,6 +146,10 @@ public class ElectricBike
         return arrivingStep;
     }
 
+    public void setArrivingStep(int arrivingStep) {
+        this.arrivingStep = arrivingStep;
+    }
+
     public String locationToString(){
         String result=location.toString();
         if (rechargingLocation!=null) {

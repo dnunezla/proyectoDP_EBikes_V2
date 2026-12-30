@@ -16,10 +16,11 @@ public class ComparatorEBArrivingStep implements Comparator<ElectricBike>
      * @return A negative number or zero or a positive number depending on the order of the bikes
      */
     public int compare(ElectricBike eb1, ElectricBike eb2) {
-        int result=eb1.getArrivingStep().compareTo(eb2.getArrivingStep());
-        if (result==0){
-            result=eb1.getId_eB().compareTo(eb2.getId_eB());
+        int result = eb1.getArrivingStep().compareTo(eb2.getArrivingStep());
+        if (result == 0) {
+            result = eb1.getId_eB().compareTo(eb2.getId_eB());
         }
         return result;
     }
+
 } 

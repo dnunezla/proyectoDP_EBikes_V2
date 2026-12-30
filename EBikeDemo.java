@@ -161,6 +161,7 @@ public class EBikeDemo
 
     public void step(int currentStep)
     {
+
         bikes.sort(new ComparatorEBIdBike());
         for (ElectricBike bike : bikes) {
             int chargesBefore = bike.getChargesCount();
@@ -181,6 +182,7 @@ public class EBikeDemo
                     + roundedCost + "€ ********)");
             }
             if (!arrivedBefore && bike.getLocation().equals(bike.getTargetLocation())) {
+                bike.setArrivingStep(currentStep);
                 System.out.println("(step: " + currentStep + " - " + bike.getClass().getName()
                     + ": " + bike.getId_eB() + " at target destination ********)");
             }
