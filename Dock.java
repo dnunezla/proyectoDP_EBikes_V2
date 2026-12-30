@@ -1,5 +1,5 @@
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 /**
  * Model a dock unit within a {@link BikeStation}.
  * It tracks its charging capabilities, fee, and the electric bikes it has recharged.
@@ -13,7 +13,7 @@ public abstract class Dock
     private String idDock;
     private int chargingSpeed;
     private double chargingFee;
-    private Set<ElectricBike> bikesRecharged;
+    private List<ElectricBike> bikesRecharged;
     private double amountCollected;
     private boolean free;
 
@@ -26,8 +26,8 @@ public abstract class Dock
      * @throws IllegalArgumentException If the id is null, has not 7 characters, or if speed or fee are negative
      */
     public Dock(String id, int speed, double fee){
-        if(id==null || id.length()!= 7){
-            throw new IllegalArgumentException("THe idDock has not 7 characters or it points at null");
+        if(id==null || id.length()>8){
+            throw new IllegalArgumentException("THe idDock has not 7 or 8 characters or it points at null");
         }
         if (speed < 0) {
             throw new IllegalArgumentException("Charging speed cannot be negative");
@@ -37,8 +37,8 @@ public abstract class Dock
         }
         this.idDock= id;
         this.chargingSpeed= speed;
-        this.chargingFee= fee;
-        this.bikesRecharged = new HashSet<ElectricBike>();
+        this.chargingFee = Math.round(fee * 100.0) / 100.0;
+        this.bikesRecharged = new ArrayList<ElectricBike>();
         this.amountCollected = 0;
         this.free=true;
     }
@@ -56,7 +56,7 @@ public abstract class Dock
      */
     @Override
     public String toString(){
-        String result="(Dock: " + idDock + ", " + chargingSpeed + "wh, " + 
+        String result="(" + getClass().getSimpleName()+ ": " + idDock + ", " + chargingSpeed + "wh, " + 
             chargingFee + "€, " +getNumberEBRecharged()+ ", "+ getAmountCollected()+"€)";
         return result;
     }    
@@ -130,7 +130,7 @@ public abstract class Dock
     /**
      * @return The list of recharged bikes
      */
-    public Set<ElectricBike> getBikesRecharged() {
+    public List<ElectricBike> getBikesRecharged() {
         return this.bikesRecharged;
     }
 
@@ -172,7 +172,7 @@ public abstract class Dock
      * @param amount The amount of money to add
      */
     public void updateAmountCollected(double amount) {
-        this.amountCollected= this.amountCollected+ amount;
+        this.amountCollected = Math.round((this.amountCollected + amount) * 100.0) / 100.0;
     }
 
     /**

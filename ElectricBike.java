@@ -47,8 +47,8 @@ public class ElectricBike
         if (targetLocation== null) {
             throw new NullPointerException("TargetLocation cannot be null");
         }
-        if (id ==null || id.length()!= 6) {
-            throw new IllegalArgumentException("The id must have exactly 6 characters.");
+        if (id ==null || id.length()> 6) {
+            throw new IllegalArgumentException("The id must have exactly 5 or characters.");
         }
         if (batteryCapacity< 0) {
             throw new IllegalArgumentException("Battery capacity cannot be negative.");
@@ -354,7 +354,7 @@ public class ElectricBike
      */
     public void incrementChargesCost(double cost)
     {
-        chargesCost=chargesCost+cost; 
+        chargesCost=Math.round((chargesCost + cost) * 100.0) / 100.0;
     }   
 
     /**

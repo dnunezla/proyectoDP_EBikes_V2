@@ -44,7 +44,7 @@ public class EBikeDemo
     private List<BikeStation> stations;
 
     /** Constant for selecting the demo scenario, using the {@link DemoType} enumeration. */
-    private static final DemoType DEMO=DemoType.NANO;
+    private static final DemoType DEMO=DemoType.SIMPLE;
 
     public EBikeDemo()
     {
@@ -66,7 +66,6 @@ public class EBikeDemo
         for (ElectricBike bike : bikes) {
             bike.calculateRoute();
         }
-        showInitialInfo();
     }
 
     /**
@@ -125,20 +124,19 @@ public class EBikeDemo
                 // Creates Docks with varying speed and fee based on index 'i'.
                 Dock dock;
                 if (i % DEMO.getNumDocksToCreate() == (j % DEMO.getNumStationsToCreate()-1)) {
-                    dock = new SolarDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
-                    station.addDock(dock);
+                    dock = new SolarDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20));
+
                 }    
                 else if (i % DEMO.getNumDocksToCreate() == (j % DEMO.getNumStationsToCreate())) {
-                    dock = new UltraFastDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
-                    station.addDock(dock);
+                    dock = new UltraFastDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20));
+
                 } 
                 else if (i % DEMO.getNumDocksToCreate() == (j % DEMO.getNumStationsToCreate())+1) {
-                    dock = new PriorityDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20f));
-                    station.addDock(dock);
+                    dock = new PriorityDock(station.getId() + "_00" + i, ((i+j+1)*20), ((i+1)*0.20));
+
                 }    
                 else {
-                    dock = new StandardDock(station.getId() + "_00" + i, ((i+1)*20), ((i+1)*0.20f));
-                    station.addDock(dock);
+                    dock = new StandardDock(station.getId() + "_00" + i, ((i+1)*20), ((i+1)*0.20));
 
                 }  
                 station.addDock(dock);
@@ -148,53 +146,66 @@ public class EBikeDemo
     }
 
     public void run()
-    {
+    { 
+        showInitialInfo();
         run(MAXSTEPS);
     }
 
     public void run(int steps)
     {
-        System.out.println("(Simulation start)");
         for (int currentStep = 0; currentStep < steps; currentStep++) {
             step(currentStep);
         }
         showFinalInfo();
-        return;
     }
 
     public void step(int currentStep)
     {
-        Collections.sort(bikes, new ComparatorEBIdBike());
+        bikes.sort(new ComparatorEBIdBike());
         for (ElectricBike bike : bikes) {
             int chargesBefore = bike.getChargesCount();
+            int wsBefore = bike.getWsCharged();
+            double costBefore = bike.getChargesCost();
             boolean arrivedBefore = bike.getLocation().equals(bike.getTargetLocation());
 
             bike.act();
 
             if (bike.getChargesCount() > chargesBefore && !bike.getDocksUsed().isEmpty()) {
                 Dock lastDock = bike.getDocksUsed().get(bike.getDocksUsed().size() - 1);
-                System.out.println(">>>>(step: " + currentStep + " " + bike.getId_eB()
-                    + " recharges at dock: " + lastDock.getIdDock() + " ********)");
+                int chargedWh = bike.getWsCharged() - wsBefore;
+                double chargeCost = bike.getChargesCost() - costBefore;
+                double roundedCost = Math.round(chargeCost * 100.0) / 100.0;
+                System.out.println(">>>>(step: " + currentStep + " - " + bike.getClass().getName()
+                    + ": " + bike.getId_eB() + " recharges: " + chargedWh
+                    + "wh at dock: " + lastDock.getIdDock() + " with cost: "
+                    + roundedCost + "€ ********)");
             }
             if (!arrivedBefore && bike.getLocation().equals(bike.getTargetLocation())) {
-                System.out.println("(step: " + currentStep + " " + bike.getId_eB()
-                    + " at target destination ********)");
+                System.out.println("(step: " + currentStep + " - " + bike.getClass().getName()
+                    + ": " + bike.getId_eB() + " at target destination ********)");
             }
-            System.out.println("(step: " + currentStep + " " + bike + ")");
+            System.out.println("(step: " + currentStep + " - " + bike + ")");
         }
     }
 
     public void showInitialInfo()
     {
-        System.out.println("(Compañía " + company.getName() + ")");
-        System.out.println("(Electric Bikes )");
+        System.out.println("( Compañía " + company.getName() + " )");
+        System.out.println("(-------------------)");
+        System.out.println("( Electric Bikes )");
+        System.out.println("(-------------------)");
         for (ElectricBike bike : bikes) {
             System.out.println("(" + bike + ")");
         }
-        System.out.println("(Bike Stations )");
+        System.out.println("(-------------------)");
+        System.out.println("( Bike Stations )");
+        System.out.println("(-------------------)");
         for (BikeStation station : stations) {
             System.out.println(station);
         }
+        System.out.println("(------------------)");
+        System.out.println("( Simulation start )");
+        System.out.println("(------------------)");
     }
 
     public void showFinalInfo()
@@ -202,27 +213,42 @@ public class EBikeDemo
         List<ElectricBike> orderedBikes = new ArrayList<ElectricBike>(bikes);
         Collections.sort(orderedBikes, new ComparatorEBArrivingStep());
 
-        System.out.println("(Final information )");
-        System.out.println("(Electric Bikes )");
+        System.out.println("(-------------------)");
+        System.out.println("( Final information )");
+        System.out.println("(-------------------)");
+        System.out.println("(-------------------)");
+        System.out.println("( Electric Bikes )");
+        System.out.println("(-------------------)");
         for (ElectricBike bike : orderedBikes) {
             System.out.println("(" + bike + ")");
             for (Dock dock : bike.getDocksUsed()) {
-                System.out.println("(Dock: " + dock.getIdDock() + ")");
+                System.out.println("(Dock: "+ dock.getIdDock() + ")");
             }
         }
 
         List<BikeStation> orderedStations = new ArrayList<BikeStation>(stations);
         Collections.sort(orderedStations, new ComparatorBikeStationNumberRecharged());
-        System.out.println("(Bike Stations )");
+        System.out.println("(-------------------)");
+        System.out.println("( Bike Stations )");
+        System.out.println("(-------------------)");
         for (BikeStation station : orderedStations) {
             System.out.println(station);
         }
 
-        System.out.println("(Company Info)");
-        System.out.println("(EBCompany: " + company.getName() + ")");
-        for (Map.Entry<String, List<ElectricBike>> entry : company.getNotifiedCharges().entrySet()) {
-            System.out.println("(DockId: " + entry.getKey() + ")");
-            for (ElectricBike bike : entry.getValue()) {
+        System.out.println("(--------------)");
+        System.out.println("( Company Info )");
+        System.out.println("(--------------)");
+        System.out.println("(EBCompany: Compañía " + company.getName() + ")");
+        Map<String, List<ElectricBike>> charges = company.getNotifiedCharges();
+        for (String dockId : charges.keySet()) {
+            for (BikeStation station : stations) {
+                for (Dock dock : station.getDocks()) {
+                    if (dock.getIdDock().equals(dockId)) {
+                        System.out.println(dock);
+                    }
+                }
+            }
+            for (ElectricBike bike : charges.get(dockId)) {
                 System.out.println("(" + bike + ")");
             }
         }

@@ -20,11 +20,11 @@ public class Location
      */
     public Location(int x, int y)
     {
-        if(x< 0 || x>EBikeDemo.MAXX-1) {
+        if(x< 0 || x>EBikeDemo.MAXX) {
             throw new IllegalArgumentException(
                 "Negative x-coordinate or x gets over the maximum: " + x);
         }
-        if(y< 0 || y>EBikeDemo.MAXY-1) {
+        if(y< 0 || y>EBikeDemo.MAXY) {
             throw new IllegalArgumentException(
                 "Negative y-coordinate or y gets over the maximum: " + y);
         }        
